@@ -1,0 +1,609 @@
+/* Variaveis globais de cor e sombra usadas em toda a interface. */
+:root {
+  --bg-main: #2f3338;
+  --bg-card: rgba(73, 80, 89, 0.92);
+  --text-main: #eef3f8;
+  --text-soft: #c2ccdb;
+  --border: #687180;
+  --header: #5f6774;
+  --row-even: #545c69;
+  --shadow: 0 14px 40px rgba(6, 10, 18, 0.45);
+
+  --green: #1e9f5d;
+  --green-soft: #ddf6ea;
+  --blue: #1f76d2;
+  --blue-soft: #deedff;
+  --red: #c53f3f;
+  --red-soft: #ffe6e6;
+}
+
+/* Ajuste base para garantir calculo previsivel de espacamento. */
+* {
+  box-sizing: border-box;
+}
+
+/* Fundo geral da pagina e configuracoes tipograficas principais. */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 18% 20%, rgba(120, 138, 162, 0.3) 0%, transparent 35%),
+    radial-gradient(circle at 85% 10%, rgba(138, 126, 120, 0.22) 0%, transparent 35%),
+    linear-gradient(155deg, #2e3238 0%, #252a30 100%);
+  color: var(--text-main);
+  font-family: "IBM Plex Sans", sans-serif;
+  padding: 28px 18px 40px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Elementos decorativos de fundo. */
+.bg-shape {
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-shape-a {
+  width: 220px;
+  height: 220px;
+  right: -80px;
+  bottom: 20%;
+  background: linear-gradient(140deg, rgba(56, 136, 255, 0.2), rgba(119, 187, 255, 0.12));
+}
+
+.bg-shape-b {
+  width: 180px;
+  height: 180px;
+  left: -70px;
+  top: 28%;
+  background: linear-gradient(140deg, rgba(255, 154, 41, 0.17), rgba(255, 226, 188, 0.08));
+}
+
+/* Area principal que centraliza o conteudo. */
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  animation: fade-slide 0.5s ease-out;
+}
+
+/* Bloco visual do cabecalho. */
+.hero-kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #9bc2f7;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.hero h1 {
+  margin: 8px 0 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(1.5rem, 2.2vw + 0.8rem, 2.3rem);
+  line-height: 1.1;
+}
+
+.hero-subtitle {
+  margin: 0;
+  color: var(--text-soft);
+  max-width: 860px;
+}
+
+/* Base reutilizada dos cards de formulario e tabela. */
+.card {
+  background: var(--bg-card);
+  border: 1px solid rgba(128, 140, 158, 0.7);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(7px);
+  animation: fade-slide 0.7s ease-out;
+}
+
+.form-card {
+  padding: 18px;
+}
+
+.form-card h2,
+.table-card h2 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.2rem;
+}
+
+/* Grid simples para organizar os campos do formulario. */
+.form-grid {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+label,
+legend {
+  font-weight: 600;
+  color: #e2e9f4;
+  font-size: 0.94rem;
+}
+
+input,
+textarea {
+  margin-top: 6px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text-main);
+  background: #636c79;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #d2dae6;
+}
+
+textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: #2b73d9;
+  box-shadow: 0 0 0 3px rgba(43, 115, 217, 0.15);
+}
+
+/* Container visual dos botoes de status. */
+.status-fieldset {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 0;
+  padding: 10px 12px 12px;
+}
+
+.status-options,
+.edit-status-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+/* Aparencia base dos botoes de status, tanto na criacao quanto na edicao. */
+.status-option,
+.edit-status-option {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.status-option:hover,
+.edit-status-option:hover {
+  transform: translateY(-1px);
+}
+
+.status-option.selected,
+.edit-status-option.selected {
+  box-shadow: 0 0 0 3px rgba(14, 31, 63, 0.15);
+}
+
+/* Estados visuais quando um status especifico esta selecionado. */
+.status-green.selected {
+  background: var(--green);
+  color: #ffffff;
+  border-color: var(--green);
+}
+
+.status-blue.selected {
+  background: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
+}
+
+.status-red.selected {
+  background: var(--red);
+  color: #ffffff;
+  border-color: var(--red);
+}
+
+.status-green {
+  background: var(--green-soft);
+  color: var(--green);
+  border-color: rgba(30, 159, 93, 0.28);
+}
+
+.status-blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-color: rgba(31, 118, 210, 0.28);
+}
+
+.status-red {
+  background: var(--red-soft);
+  color: var(--red);
+  border-color: rgba(197, 63, 63, 0.28);
+}
+
+/* Agrupamento dos botoes principais do formulario e dos modais. */
+.form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-edit,
+.btn-remove {
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+/* Variantes de botoes reutilizadas pelo sistema. */
+.btn-primary {
+  background: linear-gradient(140deg, #256ed0, #2d87ef);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: #7b8594;
+  color: #f7faff;
+}
+
+.btn-edit {
+  background: #86a4d3;
+  color: #122947;
+  margin-right: 6px;
+}
+
+.btn-danger {
+  background: #c53f3f;
+  color: #ffffff;
+}
+
+.btn-remove {
+  background: #e7a8a8;
+  color: #511818;
+}
+
+/* Bloco de listagem das demandas registradas. */
+.table-card {
+  padding: 14px;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.table-header h2 {
+  margin-bottom: 4px;
+}
+
+.table-header p {
+  margin: 0;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.filter-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.filter-btn {
+  border: 1px solid #7e899c;
+  background: #6a7381;
+  color: #eff4fb;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: #1f76d2;
+  color: #fff;
+  border-color: #1f76d2;
+  box-shadow: 0 5px 14px rgba(31, 118, 210, 0.25);
+}
+
+/* Tabela principal com visual proximo de planilha. */
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #5f6774;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--header);
+  color: #f4f8ff;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border);
+}
+
+th,
+td {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  padding: 10px 12px;
+  vertical-align: top;
+}
+
+th:last-child,
+td:last-child {
+  border-right: none;
+}
+
+tbody tr:nth-child(even) {
+  background: var(--row-even);
+}
+
+/* Colunas que precisam preservar leitura compacta em uma linha. */
+td.col-status {
+  white-space: nowrap;
+}
+
+td.col-criada-em {
+  white-space: nowrap;
+  min-width: 168px;
+  color: #e7edf7;
+  font-weight: 600;
+}
+
+/* Mini caixas coloridas que exibem o status final na tabela. */
+.status-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.status-badge.green {
+  background: var(--green);
+  color: #ffffff;
+  border-color: var(--green);
+}
+
+.status-badge.blue {
+  background: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
+}
+
+.status-badge.red {
+  background: var(--red);
+  color: #ffffff;
+  border-color: var(--red);
+}
+
+/* Backdrop compartilhado por todos os modais. */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 26, 49, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  z-index: 40;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+/* Janela base dos modais e variacao compacta para confirmacoes. */
+.modal {
+  width: min(720px, 100%);
+  background: #5d6572;
+  border-radius: 14px;
+  border: 1px solid #7a8495;
+  box-shadow: 0 24px 48px rgba(8, 25, 55, 0.3);
+  overflow: hidden;
+}
+
+.modal-confirm {
+  width: min(480px, 100%);
+}
+
+/* Corpo dos modais de confirmacao com texto objetivo. */
+.modal-confirm-body {
+  padding: 16px 14px 14px;
+}
+
+.modal-confirm-body p {
+  margin: 0;
+  color: #e6edf8;
+}
+
+.remove-target {
+  margin-top: 7px;
+  margin-bottom: 14px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px dashed #8c98ad;
+  background: rgba(99, 108, 121, 0.55);
+  color: #f4f8ff;
+  font-weight: 600;
+}
+
+/* Pequeno ajuste para manter o botao de cancelar mais largo no modal de limpar. */
+#clear-cancel {
+  min-width: 160px;
+}
+
+/* Cabecalho padrao dos modais. */
+.modal-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid #7a8495;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #6b7382;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.05rem;
+}
+
+.modal-close {
+  border: 1px solid #8c98ad;
+  background: #768092;
+  color: #f3f7ff;
+  border-radius: 8px;
+  min-width: 32px;
+  height: 32px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* Formulario de edicao dentro do modal principal. */
+.modal-form {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.edit-status-fieldset {
+  margin-top: 2px;
+}
+
+/* Rodape de acoes de modais. */
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* Toast de sucesso exibido apos salvar alteracoes. */
+.save-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: linear-gradient(140deg, #1e9f5d, #1b8b52);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-weight: 700;
+  box-shadow: 0 12px 24px rgba(3, 27, 14, 0.4);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.save-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Animacao curta usada na entrada dos cards e do hero. */
+@keyframes fade-slide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Regras de adaptacao para telas menores. */
+@media (max-width: 780px) {
+  body {
+    padding: 20px 10px 28px;
+  }
+
+  .form-card,
+  .table-card {
+    padding: 12px;
+  }
+
+  .status-option,
+  .edit-status-option {
+    width: 100%;
+    text-align: center;
+  }
+
+  .table-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .filter-group {
+    justify-content: flex-start;
+  }
+
+  .btn-edit,
+  .btn-remove {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  td.col-acoes {
+    min-width: 128px;
+  }
+
+  .modal-actions {
+    justify-content: stretch;
+  }
+
+  .modal-actions .btn-primary,
+  .modal-actions .btn-secondary {
+    width: 100%;
+  }
+
+  .save-toast {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    text-align: center;
+  }
+}

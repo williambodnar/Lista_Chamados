@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel de Suporte - Checklist</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Formas decorativas do fundo para evitar um layout chapado. -->
+    <div class="bg-shape bg-shape-a" aria-hidden="true"></div>
+    <div class="bg-shape bg-shape-b" aria-hidden="true"></div>
+
+    <main class="container">
+      <!-- Cabecalho principal com contexto da tela. -->
+      <header class="hero">
+        <p class="hero-kicker">Controle Interno de Suporte Protheus</p>
+        <h1>Registro de Demandas e Respostas</h1>
+        <p class="hero-subtitle">
+          Acompanhe exatamente o que foi solicitado ao suporte, o que já foi resolvido e o que ainda está pendente.
+        </p>
+      </header>
+
+      <!-- Formulario principal para cadastro de uma nova demanda de suporte. -->
+      <section class="card form-card" aria-labelledby="titulo-form">
+        <h2 id="titulo-form">Nova Demanda</h2>
+
+        <form id="demanda-form" class="form-grid">
+          <label>
+            Demanda
+            <input
+              type="text"
+              id="demanda"
+              name="demanda"
+              placeholder="Ex.: Erro ao gerar relatório fiscal"
+              required
+              maxlength="120"
+            />
+          </label>
+
+          <label>
+            Descrição
+            <textarea
+              id="descricao"
+              name="descricao"
+              placeholder="Descreva o problema e contexto"
+              required
+              maxlength="350"
+            ></textarea>
+          </label>
+
+          <label>
+            Resultado
+            <textarea
+              id="resultado"
+              name="resultado"
+              placeholder="Informe o retorno do suporte ou o próximo passo"
+              maxlength="350"
+            ></textarea>
+          </label>
+
+          <fieldset class="status-fieldset">
+            <legend>STATUS</legend>
+            <!-- Grupo visual de status usado no momento da criacao da demanda. -->
+            <div class="status-options" role="radiogroup" aria-label="Escolha o status da demanda">
+              <button type="button" class="status-option status-green selected" data-status="Solucionada">
+                Solucionada
+              </button>
+              <button type="button" class="status-option status-blue" data-status="Aguardando resposta">
+                Aguardando resposta
+              </button>
+              <button type="button" class="status-option status-red" data-status="Nao respondida">
+                Nao respondida
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Adicionar na lista</button>
+            <button type="button" class="btn-secondary" id="clear-form-button">Limpar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tabela principal que lista todas as demandas registradas. -->
+      <section class="card table-card" aria-labelledby="titulo-tabela">
+        <div class="table-header">
+          <div>
+            <h2 id="titulo-tabela">Lista de Demandas</h2>
+            <p id="contador-linhas" aria-live="polite">0 itens registrados</p>
+          </div>
+          <!-- Filtros rapidos para visualizar somente um subconjunto da lista. -->
+          <div class="filter-group" role="group" aria-label="Filtro de status">
+            <button type="button" class="filter-btn active" data-filter="Todos">Todos</button>
+            <button type="button" class="filter-btn" data-filter="Nao respondida">Pendentes</button>
+            <button type="button" class="filter-btn" data-filter="Aguardando resposta">Aguardando</button>
+            <button type="button" class="filter-btn" data-filter="Solucionada">Realizados</button>
+          </div>
+        </div>
+
+        <!-- Estrutura da tabela com os campos mais relevantes para acompanhamento. -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Demanda</th>
+                <th>Descricao</th>
+                <th>Criada em</th>
+                <th>STATUS</th>
+                <th>Resultado</th>
+                <th>Acoes</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-demandas"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Template reutilizado pelo JavaScript para montar cada linha da tabela. -->
+    <template id="linha-template">
+      <tr>
+        <td class="col-demanda"></td>
+        <td class="col-descricao"></td>
+        <td class="col-criada-em"></td>
+        <td class="col-status"></td>
+        <td class="col-resultado"></td>
+        <td class="col-acoes">
+          <button type="button" class="btn-edit">Editar</button>
+          <button type="button" class="btn-remove">Remover</button>
+        </td>
+      </tr>
+    </template>
+
+    <!-- Modal usado para editar completamente um chamado ja existente. -->
+    <div class="modal-backdrop hidden" id="edit-modal-backdrop">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <h3 id="modal-title">Editar chamado</h3>
+          <button type="button" class="modal-close" id="modal-close" aria-label="Fechar">X</button>
+        </div>
+
+        <form id="edit-form" class="modal-form">
+          <label>
+            Demanda
+            <input type="text" id="edit-demanda" name="demanda" maxlength="120" required />
+          </label>
+
+          <label>
+            Descrição
+            <textarea id="edit-descricao" name="descricao" maxlength="350" required></textarea>
+          </label>
+
+          <fieldset class="status-fieldset edit-status-fieldset">
+            <legend>STATUS</legend>
+            <!-- Reaproveita a mesma experiencia visual de status usada na criacao. -->
+            <div class="edit-status-options" role="radiogroup" aria-label="Escolha o status da edicao">
+              <button type="button" class="edit-status-option status-green selected" data-edit-status="Solucionada">
+                Solucionada
+              </button>
+              <button type="button" class="edit-status-option status-blue" data-edit-status="Aguardando resposta">
+                Aguardando resposta
+              </button>
+              <button type="button" class="edit-status-option status-red" data-edit-status="Nao respondida">
+                Nao respondida
+              </button>
+            </div>
+            <input type="hidden" id="edit-status" name="status" value="Solucionada" />
+          </fieldset>
+
+          <label>
+            Resultado
+            <textarea id="edit-resultado" name="resultado" maxlength="350"></textarea>
+          </label>
+
+          <div class="modal-actions">
+            <button type="submit" class="btn-primary">Salvar alteracoes</button>
+            <button type="button" class="btn-secondary" id="modal-cancel">Cancelar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Toast visual para confirmar ao usuario que a edicao foi salva. -->
+    <div class="save-toast" id="save-toast" role="status" aria-live="polite" aria-atomic="true">
+      Alteracoes salvas!
+    </div>
+
+    <!-- Modal para confirmar exclusao e evitar perda de dados por missclick. -->
+    <div class="modal-backdrop hidden" id="remove-modal-backdrop">
+      <section class="modal modal-confirm" role="dialog" aria-modal="true" aria-labelledby="remove-modal-title">
+        <div class="modal-header">
+          <h3 id="remove-modal-title">Confirmar remocao</h3>
+          <button type="button" class="modal-close" id="remove-modal-close" aria-label="Fechar">X</button>
+        </div>
+
+        <div class="modal-confirm-body">
+          <p>
+            Tem certeza que deseja remover este chamado?
+          </p>
+          <p class="remove-target" id="remove-target-text"></p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="remove-cancel">Cancelar</button>
+            <button type="button" class="btn-danger" id="remove-confirm">Remover</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Modal para confirmar limpeza do formulario antes de descartar campos digitados. -->
+    <div class="modal-backdrop hidden" id="clear-modal-backdrop">
+      <section class="modal modal-confirm" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+        <div class="modal-header">
+          <h3 id="clear-modal-title">Limpar formulario?</h3>
+          <button type="button" class="modal-close" id="clear-modal-close" aria-label="Fechar">X</button>
+        </div>
+
+        <div class="modal-confirm-body">
+          <p>
+            Deseja limpar os campos da nova demanda?
+          </p>
+          <p class="remove-target">
+            As informacoes digitadas serao perdidas.
+          </p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="clear-cancel">Continuar editando</button>
+            <button type="button" class="btn-danger" id="clear-confirm">Limpar agora</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Toda a interatividade da pagina fica centralizada no JavaScript abaixo. -->
+    <script src="script.js"></script>
+  </body>
+</html>
